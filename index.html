@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROM</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    height:100vh;
+    background:#eef2f7;
+    overflow:hidden;
+}
+
+/* LOGIN */
+
+#loginScreen{
+    position:fixed;
+    inset:0;
+    background:#172033;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+
+.loginBox{
+    width:390px;
+    max-width:90%;
+    background:white;
+    padding:35px;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+
+.loginBox h1{
+    font-size:34px;
+    margin-bottom:8px;
+}
+
+.loginBox p{
+    color:#777;
+    line-height:1.5;
+    margin-bottom:25px;
+}
+
+.loginBox input{
+    width:100%;
+    padding:14px;
+    margin-bottom:12px;
+    border:1px solid #ccd3df;
+    border-radius:8px;
+    outline:none;
+}
+
+.loginBox input:focus{
+    border-color:#315efb;
+}
+
+.loginBox button{
+    width:100%;
+    padding:14px;
+    background:#315efb;
+    color:white;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.loginBox button:hover{
+    background:#244bd0;
+}
+
+/* APP */
+
+.app{
+    height:100vh;
+    display:flex;
+}
+
+.sidebar{
+    width:320px;
+    background:#172033;
+    color:white;
+    display:flex;
+    flex-direction:column;
+}
+
+.logo{
+    padding:22px;
+    font-size:30px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+.profile{
+    padding:15px 20px;
+    border-top:1px solid #2d374d;
+    border-bottom:1px solid #2d374d;
+}
+
+.profile small{
+    color:#aeb8ca;
+}
+
+.search{
+    padding:15px;
+}
+
+.search input{
+    width:100%;
+    padding:12px;
+    border:0;
+    border-radius:8px;
+    outline:none;
+}
+
+.userList{
+    flex:1;
+    overflow-y:auto;
+}
+
+.user{
+    padding:15px 20px;
+    border-bottom:1px solid #29344a;
+    cursor:pointer;
+}
+
+.user:hover{
+    background:#293750;
+}
+
+.user.selected{
+    background:#344363;
+}
+
+.userName{
+    font-weight:bold;
+}
+
+.userEmail{
+    font-size:12px;
+    color:#aeb8ca;
+    margin-top:4px;
+}
+
+.online{
+    color:#4ade80;
+    font-size:11px;
+    margin-top:5px;
+}
+
+.offline{
+    color:#94a3b8;
+    font-size:11px;
+    margin-top:5px;
+}
+
+/* CHAT */
+
+.chat{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    background:white;
+}
+
+.chatHeader{
+    min-height:72px;
+    padding:12px 20px;
+    border-bottom:1px solid #ddd;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.chatHeader small{
+    color:#777;
+}
+
+.callButtons button{
+    border:0;
+    padding:10px 13px;
+    border-radius:8px;
+    margin-left:5px;
+    cursor:pointer;
+}
+
+.audioButton{
+    background:#edf1f7;
+}
+
+.videoButton{
+    background:#315efb;
+    color:white;
+}
+
+/* MESSAGES */
+
+.messages{
+    flex:1;
+    overflow-y:auto;
+    padding:25px;
+    background:#f5f7fa;
+}
+
+.message{
+    max-width:65%;
+    background:white;
+    padding:12px 15px;
+    margin-bottom:12px;
+    border-radius:12px;
+    box-shadow:0 1px 4px #ddd;
+    word-wrap:break-word;
+}
+
+.message.me{
+    margin-left:auto;
+    background:#315efb;
+    color:white;
+}
+
+.message small{
+    display:block;
+    font-size:10px;
+    opacity:.7;
+    margin-top:5px;
+}
+
+/* INPUT */
+
+.inputArea{
+    display:flex;
+    gap:8px;
+    padding:15px;
+    border-top:1px solid #ddd;
+}
+
+.inputArea input{
+    flex:1;
+    padding:13px;
+    border:1px solid #ccd3df;
+    border-radius:8px;
+    outline:none;
+}
+
+.inputArea button{
+    border:0;
+    padding:0 15px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.record{
+    background:#edf1f7;
+    font-size:18px;
+}
+
+.send{
+    background:#315efb;
+    color:white;
+}
+
+/* CALL WINDOW */
+
+#callWindow{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#101827;
+    color:white;
+    z-index:2000;
+}
+
+.callTitle{
+    padding:20px;
+    font-size:21px;
+    font-weight:bold;
+}
+
+.videos{
+    height:calc(100% - 140px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:15px;
+    padding:20px;
+}
+
+video{
+    width:45%;
+    max-height:70%;
+    background:#000;
+    border-radius:12px;
+    object-fit:cover;
+}
+
+.callControls{
+    height:90px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+}
+
+.callControls button{
+    border:0;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.end{
+    background:#ef4444;
+    color:white;
+}
+
+audio{
+    display:block;
+    margin:10px 0 15px;
+}
+
+/* EMPTY */
+
+.empty{
+    text-align:center;
+    color:#888;
+    padding:40px;
+}
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+    .sidebar{
+        width:230px;
+    }
+
+    .logo{
+        font-size:24px;
+    }
+
+    .chatHeader{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:10px;
+    }
+
+    .message{
+        max-width:85%;
+    }
+
+    video{
+        width:48%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     LOGIN
+========================= -->
+
+<div id="loginScreen">
+
+    <div class="loginBox">
+
+        <h1>ROM</h1>
+
+        <p>
+            Connect with people using their
+            name and email. No phone number required.
+        </p>
+
+        <input
+            id="nameInput"
+            type="text"
+            placeholder="Your name"
+            maxlength="50"
+        >
+
+        <input
+            id="emailInput"
+            type="email"
+            placeholder="Your email"
+            maxlength="100"
+        >
+
+        <button onclick="login()">
+            Enter ROM
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     MAIN APP
+========================= -->
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            ROM
+        </div>
+
+        <div class="profile">
+
+            <strong id="myName">
+                User
+            </strong>
+
+            <br>
+
+            <small id="myEmail">
+                email@example.com
+            </small>
+
+        </div>
+
+        <div class="search">
+
+            <input
+                id="searchInput"
+                placeholder="Search name or email..."
+                oninput="searchUsers()"
+            >
+
+        </div>
+
+        <div
+            class="userList"
+            id="userList"
+        ></div>
+
+    </aside>
+
+
+    <main class="chat">
+
+        <header class="chatHeader">
+
+            <div>
+
+                <strong id="chatName">
+                    Select a person
+                </strong>
+
+                <br>
+
+                <small id="chatEmail">
+                    Choose someone from the directory
+                </small>
+
+            </div>
+
+            <div class="callButtons">
+
+                <button
+                    class="audioButton"
+                    onclick="startCall('audio')"
+                >
+                    🎤 Audio
+                </button>
+
+                <button
+                    class="videoButton"
+                    onclick="startCall('video')"
+                >
+                    📹 Video
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <section
+            class="messages"
+            id="messages"
+        >
+
+            <div class="empty">
+                Select someone to start chatting.
+            </div>
+
+        </section>
+
+
+        <div class="inputArea">
+
+            <button
+                class="record"
+                onclick="recordAudio()"
+                title="Record audio"
+            >
+                🎙️
+            </button>
+
+            <input
+                id="messageInput"
+                placeholder="Write a message..."
+                maxlength="5000"
+                onkeydown="enterMessage(event)"
+            >
+
+            <button
+                class="send"
+                onclick="sendMessage()"
+            >
+                Send
+            </button>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     CALL WINDOW
+========================= -->
+
+<div id="callWindow">
+
+    <div
+        class="callTitle"
+        id="callTitle"
+    >
+        Call
+    </div>
+
+    <div class="videos">
+
+        <video
+            id="localVideo"
+            autoplay
+            muted
+            playsinline
+        ></video>
+
+        <video
+            id="remoteVideo"
+            autoplay
+            playsinline
+        ></video>
+
+    </div>
+
+    <div class="callControls">
+
+        <button onclick="toggleMic()">
+            🎤 Microphone
+        </button>
+
+        <button onclick="toggleCamera()">
+            📹 Camera
+        </button>
+
+        <button
+            class="end"
+            onclick="endCall()"
+        >
+            ❌ End Call
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   ROM DATA
+===================================== */
+
+let currentUser = null;
+let selectedUser = null;
+
+let users = JSON.parse(
+    localStorage.getItem("rom_users") || "[]"
+);
+
+let conversations = JSON.parse(
+    localStorage.getItem("rom_messages") || "{}"
+);
+
+let mediaRecorder = null;
+let audioChunks = [];
+let localStream = null;
+
+
+/* =====================================
+   LOGIN
+===================================== */
+
+function login(){
+
+    const name =
+        document
+        .getElementById("nameInput")
+        .value
+        .trim();
+
+    const email =
+        document
+        .getElementById("emailInput")
+        .value
+        .trim()
+        .toLowerCase();
+
+    if(!name){
+
+        alert("Please enter your name.");
+
+        return;
+    }
+
+    if(!email){
+
+        alert("Please enter your email.");
+
+        return;
+    }
+
+    if(!email.includes("@")){
+
+        alert("Please enter a valid email.");
+
+        return;
+    }
+
+    currentUser = {
+        name:name,
+        email:email
+    };
+
+    const existingUser =
+        users.find(
+            user =>
+            user.email === email
+        );
+
+    if(existingUser){
+
+        existingUser.name = name;
+        existingUser.online = true;
+
+    }else{
+
+        users.push({
+
+            name:name,
+
+            email:email,
+
+            online:true
+
+        });
+
+    }
+
+    saveUsers();
+
+    document
+        .getElementById("myName")
+        .textContent = name;
+
+    document
+        .getElementById("myEmail")
+        .textContent = email;
+
+    document
+        .getElementById("loginScreen")
+        .style.display = "none";
+
+    renderUsers();
+
+}
+
+
+/* =====================================
+   SAVE USERS
+===================================== */
+
+function saveUsers(){
+
+    localStorage.setItem(
+        "rom_users",
+        JSON.stringify(users)
+    );
+
+}
+
+
+/* =====================================
+   SAVE MESSAGES
+===================================== */
+
+function saveMessages(){
+
+    localStorage.setItem(
+        "rom_messages",
+        JSON.stringify(conversations)
+    );
+
+}
+
+
+/* =====================================
+   DISPLAY USERS
+===================================== */
+
+function renderUsers(list = users){
+
+    const container =
+        document.getElementById("userList");
+
+    container.innerHTML = "";
+
+    list.forEach(user => {
+
+        if(
+            currentUser &&
+            user.email === currentUser.email
+        ){
+            return;
+        }
+
+        const div =
+            document.createElement("div");
+
+        div.className = "user";
+
+        if(
+            selectedUser &&
+            selectedUser.email === user.email
+        ){
+
+            div.classList.add("selected");
+
+        }
+
+        div.innerHTML = `
+
+            <div class="userName">
+                ${safe(user.name)}
+            </div>
+
+            <div class="userEmail">
+                ${safe(user.email)}
+            </div>
+
+            <div class="${
+                user.online
+                ? "online"
+                : "offline"
+            }">
+
+                ${
+                    user.online
+                    ? "● Online"
+                    : "● Offline"
+                }
+
+            </div>
+
+        `;
+
+        div.onclick = () =>
+            selectUser(user);
+
+        container.appendChild(div);
+
+    });
+
+}
+
+
+/* =====================================
+   SEARCH
+===================================== */
+
+function searchUsers(){
+
+    const query =
+        document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const results =
+        users.filter(user =>
+
+            user.name
+            .toLowerCase()
+            .includes(query)
+
+            ||
+
+            user.email
+            .toLowerCase()
+            .includes(query)
+
+        );
+
+    renderUsers(results);
+
+}
+
+
+/* =====================================
+   SELECT USER
+===================================== */
+
+function selectUser(user){
+
+    selectedUser = user;
+
+    document
+        .getElementById("chatName")
+        .textContent =
+        user.name;
+
+    document
+        .getElementById("chatEmail")
+        .textContent =
+        user.email;
+
+    renderUsers();
+
+    loadMessages();
+
+}
+
+
+/* =====================================
+   CONVERSATION ID
+===================================== */
+
+function conversationId(){
+
+    if(
+        !currentUser ||
+        !selectedUser
+    ){
+
+        return null;
+
+    }
+
+    return [
+
+        currentUser.email,
+
+        selectedUser.email
+
+    ]
+    .sort()
+    .join("|");
+
+}
+
+
+/* =====================================
+   LOAD MESSAGES
+===================================== */
+
+function loadMessages(){
+
+    const box =
+        document.getElementById("messages");
+
+    box.innerHTML = "";
+
+    const id =
+        conversationId();
+
+    const list =
+        conversations[id] || [];
+
+    if(list.length === 0){
+
+        box.innerHTML = `
+
+            <div class="empty">
+                No messages yet.<br>
+                Say hello!
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    list.forEach(
+        message =>
+        showMessage(message)
+    );
+
+}
+
+
+/* =====================================
+   SEND MESSAGE
+===================================== */
+
+function sendMessage(){
+
+    if(!selectedUser){
+
+        alert(
+            "Select a person first."
+        );
+
+        return;
+
+    }
+
+    const input =
+        document
+        .getElementById("messageInput");
+
+    const text =
+        input.value.trim();
+
+    if(!text){
+        return;
+    }
+
+    const id =
+        conversationId();
+
+    if(!conversations[id]){
+
+        conversations[id] = [];
+
+    }
+
+    conversations[id].push({
+
+        from:
+            currentUser.email,
+
+        text:
+            text,
+
+        time:
+            new Date()
+            .toISOString()
+
+    });
+
+    saveMessages();
+
+    input.value = "";
+
+    loadMessages();
+
+}
+
+
+/* =====================================
+   SHOW MESSAGE
+===================================== */
+
+function showMessage(message){
+
+    const box =
+        document.getElementById("messages");
+
+    const div =
+        document.createElement("div");
+
+    const mine =
+        message.from ===
+        currentUser.email;
+
+    div.className =
+        "message " +
+        (mine ? "me" : "");
+
+    div.innerHTML = `
+
+        ${safe(message.text)}
+
+        <small>
+            ${safe(message.from)}
+        </small>
+
+    `;
+
+    box.appendChild(div);
+
+    box.scrollTop =
+        box.scrollHeight;
+
+}
+
+
+/* =====================================
+   ENTER TO SEND
+===================================== */
+
+function enterMessage(event){
+
+    if(event.key === "Enter"){
+
+        sendMessage();
+
+    }
+
+}
+
+
+/* =====================================
+   AUDIO RECORDING
+===================================== */
+
+async function recordAudio(){
+
+    if(!selectedUser){
+
+        alert(
+            "Select a person first."
+        );
+
+        return;
+
+    }
+
+    if(
+        mediaRecorder &&
+        mediaRecorder.state === "recording"
+    ){
+
+        mediaRecorder.stop();
+
+        return;
+
+    }
+
+    try{
+
+        const stream =
+            await navigator
+            .mediaDevices
+            .getUserMedia({
+
+                audio:true
+
+            });
+
+        audioChunks = [];
+
+        mediaRecorder =
+            new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable =
+            event => {
+
+                audioChunks.push(
+                    event.data
+                );
+
+            };
+
+        mediaRecorder.onstop = () => {
+
+            const blob =
+                new Blob(
+                    audioChunks,
+                    {
+                        type:
+                        "audio/webm"
+                    }
+                );
+
+            const url =
+                URL.createObjectURL(blob);
+
+            const audio =
+                document
+                .createElement("audio");
+
+            audio.controls = true;
+
+            audio.src = url;
+
+            document
+                .getElementById("messages")
+                .appendChild(audio);
+
+            stream
+                .getTracks()
+                .forEach(
+                    track =>
+                    track.stop()
+                );
+
+        };
+
+        mediaRecorder.start();
+
+        alert(
+            "Recording started. Press 🎙️ again to stop."
+        );
+
+    }catch(error){
+
+        alert(
+            "Microphone permission was not granted."
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   START AUDIO / VIDEO CALL
+===================================== */
+
+async function startCall(type){
+
+    if(!selectedUser){
+
+        alert(
+            "Select a person first."
+        );
+
+        return;
+
+    }
+
+    try{
+
+        localStream =
+            await navigator
+            .mediaDevices
+            .getUserMedia({
+
+                audio:true,
+
+                video:
+                    type === "video"
+
+            });
+
+        document
+            .getElementById("localVideo")
+            .srcObject =
+            localStream;
+
+        document
+            .getElementById("callTitle")
+            .textContent =
+
+            (
+                type === "video"
+                ? "Video call"
+                : "Audio call"
+            )
+
+            +
+
+            " with "
+
+            +
+
+            selectedUser.name;
+
+        document
+            .getElementById("callWindow")
+            .style.display =
+            "block";
+
+    }catch(error){
+
+        alert(
+            "Please allow camera and microphone access."
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   MICROPHONE
+===================================== */
+
+function toggleMic(){
+
+    if(!localStream){
+        return;
+    }
+
+    localStream
+        .getAudioTracks()
+        .forEach(track => {
+
+            track.enabled =
+                !track.enabled;
+
+        });
+
+}
+
+
+/* =====================================
+   CAMERA
+===================================== */
+
+function toggleCamera(){
+
+    if(!localStream){
+        return;
+    }
+
+    localStream
+        .getVideoTracks()
+        .forEach(track => {
+
+            track.enabled =
+                !track.enabled;
+
+        });
+
+}
+
+
+/* =====================================
+   END CALL
+===================================== */
+
+function endCall(){
+
+    if(localStream){
+
+        localStream
+            .getTracks()
+            .forEach(
+                track =>
+                track.stop()
+            );
+
+        localStream = null;
+
+    }
+
+    document
+        .getElementById("localVideo")
+        .srcObject = null;
+
+    document
+        .getElementById("remoteVideo")
+        .srcObject = null;
+
+    document
+        .getElementById("callWindow")
+        .style.display = "none";
+
+}
+
+
+/* =====================================
+   SAFE TEXT
+===================================== */
+
+function safe(text){
+
+    const div =
+        document
+        .createElement("div");
+
+    div.textContent =
+        String(text);
+
+    return div.innerHTML;
+
+}
+
+</script>
+
+</body>
+</html>
